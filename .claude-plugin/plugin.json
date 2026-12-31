@@ -1,6 +1,6 @@
 {
   "name": "illusion-factory",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Makes physical illusions: one sculpture with two different shadows (STL), a picture only a cylinder mirror can read (PDF), a still print that moves under a striped film (PDF). Reads every finished file back and measures how well the illusion works.",
   "author": { "name": "Dot_Connector", "url": "https://github.com/tigerjk9" },
   "homepage": "https://tigerjk9.github.io/illusion-factory/",
