@@ -1,1 +1,1 @@
-{ "name": "illusion-factory", "version": "0.1.0", "private": true, "type": "module", "engines": { "node": ">=18" }, "scripts": { "test": "node --test tests/*.test.mjs", "demo": "node tests/serve.mjs" } }
+{ "name": "illusion-factory", "version": "0.1.1", "private": true, "type": "module", "engines": { "node": ">=18" }, "scripts": { "test": "node --test tests/*.test.mjs", "demo": "node tests/serve.mjs" } }

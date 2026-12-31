@@ -11,6 +11,7 @@ import { fill, move, bounds, mask, maskFromPixels, pathToContours } from '../eng
 import { SHAPES, shapeMask, wordMask } from '../engine/shapes.js';
 import { openFont } from '../engine/font.js';
 import { sculpt } from '../engine/sculpt.js';
+import { slim } from '../engine/slim.js';
 import { mirrorSheet, lookInMirror } from '../engine/mirror.js';
 import { stripeSheets, lookThroughFilm } from '../engine/stripes.js';
 import { MOTIONS, BOX } from '../engine/motions.js';
@@ -80,12 +81,12 @@ try {
   else if (kind === 'shadow') {
     const lamp = o.lamp === 'sun' || (o.letters && !o.lamp) ? 0 : num('lamp', 600, 50, 100000), front = shape(o.front, 'front'), side = shape(o.side, 'side');
     let cells = 0; if (o.letters) { const n = [o.front, o.side].map((s) => s?.startsWith('text:') ? [...s.slice(5).replace(/\s/g, '')].length : 0); if (!n[0] || n[0] !== n[1]) fail(`--letters needs two words with the same number of letters (got ${n[0]} and ${n[1]}). Without --letters any two words work`); cells = n[0]; }
-    const set = { front, side, cells, lamp, height: num('height', 60, 10, 400), airy: num('airy', 0, 0, 1), base: num('base', 3, 0, 40), seed: num('seed', 1, 0, 1e6) }, s = sculpt({ ...set, detail: num('detail', 0, 20, 300) }), stl = encodeStl(s); save('sculpture.stl', stl);
+    const set = { front, side, cells, lamp, height: num('height', 60, 10, 400), airy: num('airy', 0, 0, 1), base: num('base', 3, 0, 40), seed: num('seed', 1, 0, 1e6) }, s = sculpt({ ...set, detail: num('detail', 0, 20, 300) }), light = slim(s), stl = encodeStl(light); save('sculpture.stl', stl);
     const tri = decodeStl(readFileSync(join(out, 'sculpture.stl'))), P = {}, view = []; for (const v of ['front', 'side']) { const p = proveShadow(tri, s.targets[v], s.info, v); P[v] = { match: +p.iou.toFixed(4), extra: +p.extra.toFixed(4), missing: +p.missing.toFixed(4) }; const { w, h } = p.seen; view.push(paint(w, h, (i) => p.want.d[i] ? [31, 33, 66] : [232, 234, 240]), paint(w, h, (i) => p.seen.d[i] ? (p.want.d[i] ? [31, 33, 66] : [240, 83, 45]) : p.want.d[i] ? [54, 160, 240] : [232, 234, 240])); }
     save('proof.png', png(panels(view))); const small = sculpt({ ...set, detail: Math.min(80, s.info.height / s.info.step) }); save('look.html', sculpturePage('Two shadows', small));
-    const skin = checkSkin(s), i = s.info, size = [i.width, i.depth, i.height + i.base].map((v) => Math.round(v)), M = lamp ? (lamp + i.height * 2) / lamp : 1;
-    finish({ shadows: P, sizeMm: size, grams: Math.round(i.grams), closed: skin.closed, parts: i.pieces, lampMm: lamp || 'sun', notes: s.notes.map((n) => NOTES[n.kind](n)) }, Math.min(P.front.match, P.side.match) >= 0.93 && i.pieces === 1 && skin.closed, [
-      `front shadow ${pct(P.front.match)}  side shadow ${pct(P.side.match)}`, `${size.join(' x ')} mm, about ${Math.round(i.grams)} g solid PLA, ${i.pieces} part, skin ${skin.closed ? 'closed' : 'open'}`,
+    const skin = checkSkin(light), i = s.info, size = [i.width, i.depth, i.height + i.base].map((v) => Math.round(v)), M = lamp ? (lamp + i.height * 2) / lamp : 1;
+    finish({ shadows: P, sizeMm: size, grams: Math.round(i.grams), closed: skin.closed, parts: i.pieces, triangles: light.indices.length / 3, lampMm: lamp || 'sun', notes: s.notes.map((n) => NOTES[n.kind](n)) }, Math.min(P.front.match, P.side.match) >= 0.93 && i.pieces === 1 && skin.closed, [
+      `front shadow ${pct(P.front.match)}  side shadow ${pct(P.side.match)}`, `${size.join(' x ')} mm, about ${Math.round(i.grams)} g solid PLA, ${i.pieces} part, skin ${skin.closed ? 'closed' : 'open'}, ${(stl.length / 1e6).toFixed(1)} MB`,
       lamp ? `Two lamps at right angles, ${Math.round(lamp / 10)} cm from the piece, as low as the plinth. A phone lying on its side works. A wall ${Math.round(i.height * 2 / 10)} cm behind shows the shadow ${M.toFixed(2)} times as big.` : 'Made for sunlight or far lamps.', ...s.notes.map((n) => `note: ${NOTES[n.kind](n)}`)]);
   } else if (kind === 'mirror') {
     const x = o.picture; if (!x) fail('--picture is missing. Try --picture photo.png or --picture cat'); const paper = { a4: [210, 297], a3: [297, 420], letter: [215.9, 279.4] }[(o.paper || 'a4').toLowerCase()]; if (!paper) fail('--paper must be a4, a3 or letter');
