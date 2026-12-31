@@ -1,0 +1,8 @@
+{
+  "name": "illusion-factory",
+  "description": "Physical illusions, built and proved by Claude",
+  "owner": { "name": "Dot_Connector", "url": "https://github.com/tigerjk9" },
+  "plugins": [
+    { "name": "illusion-factory", "source": "./", "description": "Two-shadow sculptures, cylinder-mirror pictures and sliding-stripe animations, ready to print and tested before you print" }
+  ]
+}

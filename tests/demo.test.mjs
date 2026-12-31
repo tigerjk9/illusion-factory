@@ -1,0 +1,12 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, existsSync } from 'node:fs'; import { createRequire } from 'node:module'; import { serve } from './serve.mjs'; import { KO } from '../site/ko.js';
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+test('every sentence of the page has a Korean version', () => { const h = read('index.html'); for (const [, k] of h.matchAll(/data-t="(\w+)"/g)) assert.ok(KO.text[k], k); for (const [, k] of h.matchAll(/data-label="(\w+)"/g)) assert.ok(KO.label[k], k); });
+test('versions and links agree', () => { assert.equal(JSON.parse(read('package.json')).version, JSON.parse(read('.claude-plugin/plugin.json')).version); for (const f of ['README.md', 'README.ko.md']) for (const [, p] of read(f).matchAll(/(?:src="|\]\()(?!https?:|#)([^")]+)/g)) assert.ok(existsSync(new URL(`../${p}`, import.meta.url)), `${f}: ${p}`); });
+let pw; for (const from of [import.meta.url, '/opt/node-tools/x.js']) try { pw ??= createRequire(from)('playwright'); } catch { /* the browser part is optional */ }
+test('the page builds, draws and saves', { skip: pw ? false : 'Playwright is not installed' }, async () => {
+  const s = await serve(), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); try {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', acceptDownloads: true }), errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('response', (r) => r.status() > 399 && errors.push(r.url())); await p.goto(`${s.url}/?lang=en`);
+    const proof = () => p.waitForFunction(() => /\d%/.test(document.getElementById('shadowSay').textContent), null, { timeout: 30000 }); await proof(); await p.fill('#side', 'LOVE'); await p.fill('#front', 'HATE'); await p.waitForFunction(() => /Carving/.test(document.getElementById('shadowSay').textContent)); await proof(); assert.equal(await p.locator('#frontShapes [aria-pressed=true], #sideShapes [aria-pressed=true]').count(), 0);
+    for (const [sel, name] of [['#mpdf', 'mirror.pdf'], ['#spdf', 'stripes.pdf']]) { const [d] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); assert.equal(d.suggestedFilename(), name); } await p.click('#lang'); assert.equal(await p.textContent('h1'), KO.text.h1); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390); assert.deepEqual(errors, []);
+  } finally { await b.close(); s.close(); }
+});
