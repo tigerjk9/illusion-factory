@@ -22,6 +22,8 @@ npx skills add tigerjk9/illusion-factory
 
 > 한쪽 벽엔 자전거, 다른 벽엔 "하나"가 비치는 조각을 만들어 줘. 등은 50 cm 거리야.
 
+처음 쓰는 분은 [사용 안내](skills/illusion-factory/README.md)를 보세요. 준비할 것과 진행 순서, 인쇄하고 설치하는 법을 차례대로 적었습니다.
+
 ## 만들 수 있는 착시 세 가지
 
 | | | |

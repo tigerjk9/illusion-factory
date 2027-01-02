@@ -22,6 +22,8 @@ Then say what you want:
 
 > A sculpture that throws a bicycle on one wall and "MIA" on the other. My lamp is 50 cm away.
 
+First time? The [step-by-step guide](skills/illusion-factory/README.md) (in Korean) covers what to prepare, the order of work, and how to print and set it up.
+
 ## Three illusions
 
 | | | |
